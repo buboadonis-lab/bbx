@@ -1,41 +1,43 @@
-# BBX — bug bounty recon workspace
+# BBX — GitHub bug bounty recon workspace
 
-A local-first, single-page workspace for authorized bug bounty reconnaissance. Add program scopes and move through a four-column pipeline: target/file tree → **subfinder** → **dnsx** → **httpx**.
+A small static dashboard hosted with **GitHub Pages**. Recon tools run as **GitHub Actions**, not on a local server: manually start the Recon pipeline workflow to run subfinder → dnsx → httpx. The final workflow artifact contains the three result files.
 
-## Run
+## Target folder layout
 
-Requires Node.js 18+. No npm dependencies are needed.
+Each program target is organized as shown:
 
-```sh
-npm start
-# open http://localhost:3000
+```text
+targets/
+└── target-name/
+    └── domain.tld/
+        ├── scope-one/
+        └── scope-two/
 ```
 
-Set `PORT` to change the listening port. The server binds to `0.0.0.0` for local/container previews. Targets and completed stage outputs are stored in `data/` as JSON (ignored by git).
+The example folders are placeholders. Replace them with program and domain names, and update `public/targets.json` to list the target and its scopes. Keep names as simple folder-safe strings. Commit scope notes or other files in each folder as needed.
 
-## Recon tools
+## Use the dashboard
 
-Install the ProjectDiscovery tools and ensure they are on `PATH` to run real scans:
+1. In the GitHub repository, go to **Settings → Pages** and choose **GitHub Actions** as the build and deployment source.
+2. Push or merge to `main`. The **Publish BBX site** workflow deploys the contents of `public/` to GitHub Pages.
+3. Open the published site and select a scope. Its workflow link opens the repository's Actions workflow page.
+4. Select **Run workflow**, enter the authorized domain and the matching target/scope folder names, then check the authorization confirmation.
+5. When complete, download the `recon-<target>-<scope>` artifact from that run. It contains `subdomains.txt`, `resolved.txt`, and `services.txt` under `target/domain/scope/`.
 
-- [subfinder](https://github.com/projectdiscovery/subfinder) — passive subdomain enumeration
-- [dnsx](https://github.com/projectdiscovery/dnsx) — DNS resolution
-- [httpx](https://github.com/projectdiscovery/httpx) — HTTP probing, status, title and technology detection
+The link opens GitHub Actions; GitHub requires the user to submit the `workflow_dispatch` form there. The static Pages site intentionally does not store or request GitHub credentials.
 
-The UI reports tool availability. If a tool is missing, the server reports that clearly; it does not silently substitute fake scan results. Pipeline stages accept input only from the preceding stage. Each tool is invoked without a shell, with the scope or prior-stage output passed as arguments/stdin.
+## Workflows
 
-> Only scan domains and programs where you have explicit authorization. Follow program rules, rate limits, and applicable law.
+- `.github/workflows/recon.yml` — manually dispatched, gated on an authorization confirmation, validates inputs, installs ProjectDiscovery subfinder/dnsx/httpx, passes outputs between sequential jobs, and publishes results as run artifacts.
+- `.github/workflows/pages.yml` — deploys the static `public/` site to GitHub Pages.
+- `.github/workflows/checks.yml` — runs the repository structure and workflow smoke checks.
 
-## API
+## Local checks
 
-- `GET /api/health` — tool availability
-- `GET /api/targets`, `POST /api/targets` — list/add a scope (`{"domain":"example.com"}`)
-- `DELETE /api/targets/:id` — remove a scope and its stage files
-- `GET /api/targets/:id/stage?name=subfinder|dnsx|httpx` — retrieve stage output
-- `POST /api/targets/:id/run` — start a stage (`{"stage":"subfinder"}`)
-- `GET /api/jobs` — job status
-
-## Test
+Node.js 18+ is only needed to run the project checks; the dashboard itself is static HTML, CSS, and JavaScript.
 
 ```sh
 npm test
 ```
+
+Only run scans against assets you are explicitly authorized to test. Respect the program scope, rules, and rate limits.
