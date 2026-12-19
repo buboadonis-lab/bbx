@@ -1,0 +1,11 @@
+{
+  "repository": "buboadonis-lab/bbx",
+  "branch": "main",
+  "targets": [
+    {
+      "name": "target-name",
+      "domain": "domain.tld",
+      "scopes": ["scope-one", "scope-two"]
+    }
+  ]
+}

@@ -1,16 +1,12 @@
 {
   "name": "bbx",
-  "version": "0.1.0",
-  "description": "BBX — single-page bug bounty target & recon pipeline manager (subfinder → dnsx → httpx)",
-  "type": "commonjs",
-  "main": "server.js",
+  "version": "0.2.0",
+  "private": true,
+  "description": "GitHub Pages dashboard and Actions-powered bug bounty reconnaissance pipeline",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js",
-    "test": "node scripts/smoke-test.js"
+    "test": "node scripts/check.js"
   },
   "engines": {
     "node": ">=18"
-  },
-  "license": "MIT"
+  }
 }
