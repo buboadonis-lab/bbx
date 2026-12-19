@@ -1,43 +1,25 @@
-# BBX — GitHub bug bounty recon workspace
+# BBX — first-stage recon workspace
 
-A small static dashboard hosted with **GitHub Pages**. Recon tools run as **GitHub Actions**, not on a local server: manually start the Recon pipeline workflow to run subfinder → dnsx → httpx. The final workflow artifact contains the three result files.
+BBX is a static GitHub Pages interface with subdomain enumeration executed by GitHub Actions. This iteration intentionally covers only target setup and the **subfinder** stage.
 
-## Target folder layout
+## Define your targets in the dashboard
 
-Each program target is organized as shown:
+The target and domain-scope lists start empty. Use **Add target** to create a program/target name and its first domain scope (such as `example.com`). Use **＋ domain** to add more domains to an existing target. These definitions are saved in browser `localStorage` on that device; the static site does not request GitHub credentials or write target configuration to the repository.
 
-```text
-targets/
-└── target-name/
-    └── domain.tld/
-        ├── scope-one/
-        └── scope-two/
-```
+Select a domain in the first column to show the available enumeration tool in the second column. At this stage that tool is `subfinder`. Its workflow link opens GitHub Actions; enter the displayed domain and target slug, check the authorization confirmation, and select **Run workflow**. When the workflow completes, its output is committed under `public/results/<target-slug>/<domain>/subdomains.txt`, included in a run artifact, and published to the dashboard by GitHub Pages. Use **Refresh output** once the Pages deploy finishes to show the results in the final column.
 
-The example folders are placeholders. Replace them with program and domain names, and update `public/targets.json` to list the target and its scopes. Keep names as simple folder-safe strings. Commit scope notes or other files in each folder as needed.
+## Publish on GitHub
 
-## Use the dashboard
+1. Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**.
+2. Push/merge the site to `main`; `.github/workflows/pages.yml` deploys the `public/` directory.
+3. The dashboard URL is shown under **Settings → Pages** (typically `https://<owner>.github.io/<repository>/`).
 
-1. In the GitHub repository, go to **Settings → Pages** and choose **GitHub Actions** as the build and deployment source.
-2. Push or merge to `main`. The **Publish BBX site** workflow deploys the contents of `public/` to GitHub Pages.
-3. Open the published site and select a scope. Its workflow link opens the repository's Actions workflow page.
-4. Select **Run workflow**, enter the authorized domain and the matching target/scope folder names, then check the authorization confirmation.
-5. When complete, download the `recon-<target>-<scope>` artifact from that run. It contains `subdomains.txt`, `resolved.txt`, and `services.txt` under `target/domain/scope/`.
+The workflow needs the repository's default `GITHUB_TOKEN` to have write access to contents so it can publish scan output. Check **Settings → Actions → General → Workflow permissions** and enable read/write permissions if repository policy does not already allow this. The enumeration itself will not run unless the workflow authorization confirmation is checked.
 
-The link opens GitHub Actions; GitHub requires the user to submit the `workflow_dispatch` form there. The static Pages site intentionally does not store or request GitHub credentials.
-
-## Workflows
-
-- `.github/workflows/recon.yml` — manually dispatched, gated on an authorization confirmation, validates inputs, installs ProjectDiscovery subfinder/dnsx/httpx, passes outputs between sequential jobs, and publishes results as run artifacts.
-- `.github/workflows/pages.yml` — deploys the static `public/` site to GitHub Pages.
-- `.github/workflows/checks.yml` — runs the repository structure and workflow smoke checks.
-
-## Local checks
-
-Node.js 18+ is only needed to run the project checks; the dashboard itself is static HTML, CSS, and JavaScript.
+## Checks
 
 ```sh
 npm test
 ```
 
-Only run scans against assets you are explicitly authorized to test. Respect the program scope, rules, and rate limits.
+Only enumerate domains that are explicitly in scope and authorized for testing. Follow each program's rules and rate limits.

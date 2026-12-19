@@ -1,26 +1,21 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fff">
-  <title>BBX · Recon targets</title>
-  <link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fff">
+  <title>BBX · Target workspace</title><link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="site-header"><a class="brand" href="./">BBX</a><span class="header-caption">BUG BOUNTY · RECON WORKSPACE</span><a class="github-link" id="repoLink" href="https://github.com" target="_blank" rel="noreferrer">GitHub ↗</a></header>
+  <header class="site-header"><a class="brand" href="./">BBX</a><span class="header-caption">BUG BOUNTY WORKSPACE</span><a id="repoLink" href="https://github.com/buboadonis-lab/bbx" target="_blank" rel="noreferrer">GitHub ↗</a></header>
   <main>
-    <section class="intro"><p class="eyebrow">AUTHORIZED SECURITY TESTING</p><h1>Target workspace</h1><p class="subhead">Browse program scopes and launch reconnaissance from GitHub Actions.</p></section>
-    <section class="layout">
-      <aside class="tree-panel"><div class="panel-heading"><h2>Targets</h2><span id="targetCount" class="count"></span></div><div id="tree" class="tree" aria-label="Target folders"></div><p class="tree-note">Folder structure mirrors <code>targets/</code> in this repository.</p></aside>
-      <section class="detail-panel"><div id="selection"><div class="empty"><span class="empty-icon">↖</span><h2>Select a scope</h2><p>Choose a domain or scope folder to see its available workflows.</p></div></div></section>
+    <section class="intro"><p class="eyebrow">STAGE 01 · TARGETS &amp; ENUMERATION</p><h1>Target workspace</h1><p>Define a program and its domain scopes, then run subfinder from GitHub Actions.</p></section>
+    <section class="columns">
+      <article class="column"><header class="column-head"><span class="step">01</span><div><h2>Targets &amp; domains</h2><p>Program targets and domain scopes</p></div></header><div class="column-body"><button class="button" id="addTarget">＋ Add target</button><div id="targetList" class="target-list"></div><p class="hint">Target and domain lists are saved in this browser.</p></div></article>
+      <article class="column"><header class="column-head"><span class="step">02</span><div><h2>Enumeration tools</h2><p id="toolSubtitle">Select a domain to choose a tool</p></div></header><div class="column-body" id="toolArea"><div class="placeholder">Select a domain scope in the first column.</div></div></article>
+      <article class="column results-column"><header class="column-head"><span class="step">03</span><div><h2>Subfinder output</h2><p id="outputSubtitle">Results appear here after a workflow run</p></div></header><div class="column-body"><div class="output-actions"><button class="button" id="refreshOutput" disabled>Refresh output</button><a class="quiet-link" id="workflowRuns" href="https://github.com/buboadonis-lab/bbx/actions" target="_blank" rel="noreferrer">Workflow runs ↗</a></div><pre id="output" class="output"><span class="placeholder">No output loaded. Choose a domain, then run subfinder.</span></pre><p class="hint">Workflow results are committed to the repository and published with GitHub Pages.</p></div></article>
     </section>
-    <section class="workflow-panel"><div class="panel-heading"><div><p class="eyebrow">GITHUB ACTIONS</p><h2>Recon workflows</h2></div><a class="text-link" id="actionsLink" href="https://github.com" target="_blank" rel="noreferrer">All workflows ↗</a></div><div class="workflow-list">
-      <article class="workflow"><div><h3>01 · Subdomain enumeration</h3><p>Run subfinder against the selected domain and save <code>subdomains.txt</code>.</p></div><span class="tool-label">subfinder</span></article>
-      <article class="workflow"><div><h3>02 · DNS resolution</h3><p>Resolve enumerated names with dnsx; save resolved hosts to <code>resolved.txt</code>.</p></div><span class="tool-label">dnsx</span></article>
-      <article class="workflow"><div><h3>03 · HTTP &amp; services</h3><p>Probe resolved hosts with httpx; save status, title, and technology to <code>services.txt</code>.</p></div><span class="tool-label">httpx</span></article>
-    </div><p class="workflow-help">Select a scope, then use its “Open workflow” link. GitHub Actions asks you to confirm inputs before a run.</p></section>
-    <footer><span>BBX · Runs on GitHub Actions</span><span>Only scan targets you’re authorized to test.</span></footer>
-  </main><script src="app.js"></script>
+    <footer><span>BBX · Hosted on GitHub Pages · Recon runs on GitHub Actions</span><span>Only test domains you’re authorized to assess.</span></footer>
+  </main>
+  <dialog id="targetDialog"><form id="targetForm" method="dialog"><div class="dialog-head"><h2 id="dialogTitle">Add target</h2><button class="close" type="button" id="closeDialog" aria-label="Close">×</button></div><label for="targetName">Target / program name</label><input id="targetName" placeholder="Example Program" maxlength="60" required><label for="scopeDomain">Domain scope</label><input id="scopeDomain" placeholder="example.com" required><p class="form-error" id="formError"></p><div class="dialog-actions"><button class="button" type="button" id="cancelDialog">Cancel</button><button class="button primary" type="submit">Save target &amp; domain</button></div></form></dialog>
+  <script src="app.js"></script>
 </body>
 </html>
